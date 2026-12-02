@@ -325,6 +325,21 @@ export default function App() {
     [fail, toClipboard],
   );
 
+  /** Copy what the RAW JSON window shows: a structure or scalar as formatted
+   *  JSON (embedded strings unfold to the depth the document was expanded with,
+   *  i.e. the current Nested JSON setting), and a plain string as its text. */
+  const onCopyRawRow = useCallback(
+    async (tabId: number, row: NodeRow) => {
+      try {
+        const text = await rawText(tabId, row);
+        await toClipboard(text, row.key ?? `[${row.index}]`);
+      } catch (cause) {
+        fail(cause);
+      }
+    },
+    [fail, toClipboard],
+  );
+
   /** Load one node's subtree as a document of its own in a new tab. */
   const onOpenNodeTab = useCallback(
     async (tabId: number, row: NodeRow) => {
@@ -548,6 +563,7 @@ export default function App() {
     onDelete: (row: NodeRow, parentId: number) =>
       setDialog({ kind: "delete", tab: tabId, row, parentId }),
     onViewRaw: (row: NodeRow) => setDialog({ kind: "raw", tab: tabId, row }),
+    onCopyRaw: (row: NodeRow) => void onCopyRawRow(tabId, row),
     onOpenTab: (row: NodeRow) => void onOpenNodeTab(tabId, row),
   });
 
@@ -742,4 +758,17 @@ function TabPanel({
 
 function label(row: NodeRow): string {
   return row.key ?? `[${row.index}]`;
+}
+
+/** The text the RAW JSON window shows for one node. */
+async function rawText(tab: number, row: NodeRow): Promise<string> {
+  if (row.presentedKind === "object" || row.presentedKind === "array") {
+    return api.copySubtree(tab, row.id, copyJson);
+  }
+  if (row.kind === "string") {
+    const value = await api.nodeValue(tab, row.id);
+    if (value.type !== "str") throw new Error(`unexpected value type ${value.type}`);
+    return value.value;
+  }
+  return api.copySubtree(tab, row.id, copyJson);
 }

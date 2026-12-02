@@ -20,6 +20,7 @@ export interface RowActions {
   onInsert: (row: NodeRow, parentId: number) => void;
   onDelete: (row: NodeRow, parentId: number) => void;
   onViewRaw: (row: NodeRow) => void;
+  onCopyRaw: (row: NodeRow) => void;
   onOpenTab: (row: NodeRow) => void;
 }
 
@@ -149,6 +150,7 @@ export function TreeView({ tree, actions, selected, onSelect, scrollTo }: Props)
           onClose={closeMenu}
           items={[
             { label: "View RAW JSON", onSelect: () => actions.onViewRaw(menu.row) },
+            { label: "Copy RAW JSON", onSelect: () => actions.onCopyRaw(menu.row) },
             { label: "Expand in new tab", onSelect: () => actions.onOpenTab(menu.row) },
           ]}
         />

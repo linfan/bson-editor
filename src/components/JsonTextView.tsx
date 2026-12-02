@@ -175,6 +175,7 @@ export function JsonTextView({
           onClose={closeMenu}
           items={[
             { label: "View RAW JSON", onSelect: () => actions.onViewRaw(menu.row) },
+            { label: "Copy RAW JSON", onSelect: () => actions.onCopyRaw(menu.row) },
             { label: "Expand in new tab", onSelect: () => actions.onOpenTab(menu.row) },
           ]}
         />
