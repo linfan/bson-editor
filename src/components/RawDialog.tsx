@@ -148,7 +148,7 @@ export function RawDialog({
   const matches = findOpen ? results.matches : [];
 
   return (
-    <Modal title="RAW JSON" subtitle={subtitle} onClose={onClose} raw closeLabel="Close">
+    <Modal title="JSON Content" subtitle={subtitle} onClose={onClose} raw closeLabel="Close">
       {findOpen && (
         <FindBar
           query={query}
