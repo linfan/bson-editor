@@ -13,6 +13,7 @@ export function TabBar({
   onClose,
   onOpen,
   onPaste,
+  onClipboard,
   canCompare,
   onCompare,
 }: {
@@ -22,6 +23,7 @@ export function TabBar({
   onClose: (id: number) => void;
   onOpen: () => void;
   onPaste: () => void;
+  onClipboard: () => void;
   canCompare: boolean;
   onCompare: () => void;
 }) {
@@ -107,6 +109,15 @@ export function TabBar({
                 }}
               >
                 Paste JSON or BSON…
+              </button>
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onClipboard();
+                }}
+              >
+                From clipboard
               </button>
             </div>
           )}
@@ -359,7 +370,15 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function EmptyState({ onOpen, onPaste }: { onOpen: () => void; onPaste: () => void }) {
+export function EmptyState({
+  onOpen,
+  onPaste,
+  onClipboard,
+}: {
+  onOpen: () => void;
+  onPaste: () => void;
+  onClipboard: () => void;
+}) {
   return (
     <div className="empty">
       <h1>JSON / BSON reader and editor</h1>
@@ -373,6 +392,9 @@ export function EmptyState({ onOpen, onPaste }: { onOpen: () => void; onPaste: (
           Open a file…
         </button>
         <button onClick={onPaste}>Paste JSON or BSON…</button>
+        <button onClick={onClipboard} title="Parse the clipboard as a new tab, without a dialog">
+          From clipboard
+        </button>
       </div>
       <p className="muted">
         Large files are fine: a 12MB document parses in tens of milliseconds and the tree only ever

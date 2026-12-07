@@ -7,6 +7,7 @@
  * their scroll position and expansion survive a switch.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readText as readClipboard } from "@tauri-apps/plugin-clipboard-manager";
 import { open as openFileDialog, save as saveFileDialog } from "@tauri-apps/plugin-dialog";
 import * as api from "./api";
 import type { DocInfo, JsonOptions, NodeRow, SaveOptions, TabInfo, Value } from "./api";
@@ -215,6 +216,27 @@ export default function App() {
     },
     [addTab, fail, openOptions],
   );
+
+  /** Parse the clipboard straight into a new tab, skipping the paste dialog. */
+  const onClipboard = useCallback(async () => {
+    setFailure(null);
+    let text: string;
+    try {
+      text = (await readClipboard()).trim();
+    } catch {
+      setFailure("The clipboard does not contain text");
+      return;
+    }
+    if (text.length === 0) {
+      setFailure("The clipboard is empty");
+      return;
+    }
+    try {
+      addTab(await api.loadText(text, openOptions(DEFAULT_DEPTH)));
+    } catch (cause) {
+      setFailure(`The clipboard text is not JSON or BSON: ${api.errorMessage(cause)}`);
+    }
+  }, [addTab, openOptions]);
 
   const writeOut = useCallback(async (tab: Tab, path: string | null) => {
     const options: SaveOptions = { format: null, json: fileJson, newlineTerminated: true };
@@ -576,6 +598,7 @@ export default function App() {
         onClose={onCloseTab}
         onOpen={() => void onOpen()}
         onPaste={() => setDialog({ kind: "paste" })}
+        onClipboard={() => void onClipboard()}
         canCompare={tabs.length > 1}
         onCompare={() => setDiffOpen(true)}
       />
@@ -630,7 +653,11 @@ export default function App() {
           </div>
         ))}
         {tabs.length === 0 && (
-          <EmptyState onOpen={() => void onOpen()} onPaste={() => setDialog({ kind: "paste" })} />
+          <EmptyState
+            onOpen={() => void onOpen()}
+            onPaste={() => setDialog({ kind: "paste" })}
+            onClipboard={() => void onClipboard()}
+          />
         )}
       </div>
 

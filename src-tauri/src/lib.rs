@@ -17,6 +17,7 @@ pub use commands::Store;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Store::default())
         .setup(|app| {
             // `bson-editor <path>` opens straight into the document, which is
