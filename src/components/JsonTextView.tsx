@@ -138,6 +138,12 @@ export function JsonTextView({
               className={`json-line${isSelected ? " selected" : ""}${line.more ? " more" : ""}`}
               style={{ top, height: LINE_HEIGHT }}
               onClick={() => line.node !== null && onSelect(line.node)}
+              onDoubleClick={(event) => {
+                // Match the tree: a double-click opens the node's content, and
+                // the chevron keeps its own meaning.
+                if (line.row === null || (event.target as Element).closest("button")) return;
+                actions.onViewRaw(line.row);
+              }}
               onContextMenu={(event) => {
                 if (line.row === null) return;
                 event.preventDefault();
@@ -152,6 +158,7 @@ export function JsonTextView({
                   event.stopPropagation();
                   if (line.foldable && line.node !== null) tree.toggle(line.node);
                 }}
+                onDoubleClick={(event) => event.stopPropagation()}
                 aria-label={line.open ? "Collapse" : "Expand"}
               >
                 {line.foldable ? (line.open ? "▾" : "▸") : ""}

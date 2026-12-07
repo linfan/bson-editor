@@ -188,6 +188,11 @@ const Row = memo(function Row({
       className={`row${selected ? " selected" : ""}`}
       style={{ top, height: ROW_HEIGHT }}
       onClick={() => onSelect(row.id)}
+      onDoubleClick={(event) => {
+        // A double-click on a chevron or an action button keeps its own meaning.
+        if ((event.target as Element).closest("button")) return;
+        actions.onViewRaw(row);
+      }}
       onContextMenu={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -201,6 +206,7 @@ const Row = memo(function Row({
           event.stopPropagation();
           if (isContainer) onToggle(row.id);
         }}
+        onDoubleClick={(event) => event.stopPropagation()}
         aria-label={open ? "Collapse" : "Expand"}
       >
         {isContainer ? (open ? "▾" : "▸") : ""}
@@ -224,7 +230,11 @@ const Row = memo(function Row({
         </span>
       )}
 
-      <span className="actions" onClick={(event) => event.stopPropagation()}>
+      <span
+        className="actions"
+        onClick={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}
+      >
         <button onClick={() => actions.onCopy(row, item.parentId)} title="Copy as formatted JSON">
           Copy
         </button>
